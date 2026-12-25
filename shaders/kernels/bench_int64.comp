@@ -1,0 +1,17 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+#version 450
+#extension GL_EXT_shader_explicit_arithmetic_types_int64 : require
+// vkc_bench: 64-bit integer multiply-add chains (wrapping); 16 integer ops per loop iteration.
+layout(local_size_x = 256) in;
+layout(std430, binding = 0) writeonly buffer Out { uint64_t data[]; } o;
+layout(push_constant) uniform P { uint iters; uint seed; } p;
+void main() {
+    uint i = gl_GlobalInvocationID.x;
+    uint64_t a0 = uint64_t(p.seed) + uint64_t(i) * 0ul, a1 = a0 + 1ul, a2 = a0 + 2ul, a3 = a0 + 3ul, a4 = a0 + 4ul, a5 = a0 + 5ul, a6 = a0 + 6ul, a7 = a0 + 7ul;
+    const uint64_t m = 6364136223846793005ul, c = 1442695040888963407ul;
+    for (uint k = 0; k < p.iters; ++k) {
+        a0 = a0 * m + c; a1 = a1 * m + c; a2 = a2 * m + c; a3 = a3 * m + c;
+        a4 = a4 * m + c; a5 = a5 * m + c; a6 = a6 * m + c; a7 = a7 * m + c;
+    }
+    o.data[i] = a0 ^ a1 ^ a2 ^ a3 ^ a4 ^ a5 ^ a6 ^ a7;
+}

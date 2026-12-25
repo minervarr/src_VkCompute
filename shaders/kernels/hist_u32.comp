@@ -1,0 +1,23 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+#version 450
+// Histogram of 32-bit values: bin = (value >> shift) & (BINS - 1). Per-workgroup histogram in shared memory,
+// then one atomic add per bin and workgroup. Integer counts, so the result is exact. Spec constant 0 = BINS (power of two <= 4096).
+layout(local_size_x = 256) in;
+layout(constant_id = 0) const uint BINS = 256;
+layout(std430, binding = 0) readonly buffer In { uint v[]; } src;
+layout(std430, binding = 1) buffer Out { uint count[]; } bins;
+layout(push_constant) uniform P { uint n; uint shift; } p;
+shared uint local_hist[4096];
+void main() {
+    uint t = gl_LocalInvocationID.x;
+    for (uint b = t; b < BINS; b += 256u) local_hist[b] = 0u;
+    barrier();
+    const uint per = 16u;  // elements per thread, strided so that loads coalesce
+    uint base = gl_WorkGroupID.x * 256u * per;
+    for (uint i = 0u; i < per; ++i) {
+        uint idx = base + i * 256u + t;
+        if (idx < p.n) atomicAdd(local_hist[(src.v[idx] >> p.shift) & (BINS - 1u)], 1u);
+    }
+    barrier();
+    for (uint b = t; b < BINS; b += 256u) if (local_hist[b] != 0u) atomicAdd(bins.count[b], local_hist[b]);
+}

@@ -1,0 +1,18 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+#version 450
+// vkc_bench: shared-memory throughput: one 4-byte load and one 4-byte store per thread per iteration.
+layout(local_size_x = 256) in;
+shared uint s[1024];
+layout(std430, binding = 0) writeonly buffer Out { uint data[]; } o;
+layout(push_constant) uniform P { uint iters; } p;
+void main() {
+    uint t = gl_LocalInvocationID.x;
+    for (uint j = 0; j < 4; ++j) s[t + 256u * j] = t * (j + 1u) + gl_WorkGroupID.x;
+    barrier();
+    uint acc = t;
+    for (uint k = 0; k < p.iters; ++k) {
+        acc += s[(t * 5u + k) & 1023u];
+        s[(t * 3u + k) & 1023u] = acc;
+    }
+    o.data[gl_GlobalInvocationID.x] = acc;
+}

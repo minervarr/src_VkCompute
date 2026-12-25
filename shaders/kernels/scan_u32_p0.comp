@@ -1,0 +1,10 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+#version 450
+#extension GL_GOOGLE_include_directive : require
+// Scan of 32-bit unsigned integers under addition (exact). Pass 0 of 3, see vkc/scan.glsl.
+#define VKC_SCAN_T uint
+#define VKC_SCAN_PASS 0
+#define VKC_SCAN_ITEMS 8
+uint vkc_scan_op(uint a, uint b) { return a + b; }
+uint vkc_scan_identity() { return 0u; }
+#include "vkc/scan.glsl"

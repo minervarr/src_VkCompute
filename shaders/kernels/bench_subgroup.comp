@@ -1,0 +1,12 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+#version 450
+#extension GL_KHR_shader_subgroup_arithmetic : require
+// vkc_bench: subgroup reductions per second.
+layout(local_size_x = 256) in;
+layout(std430, binding = 0) writeonly buffer Out { uint data[]; } o;
+layout(push_constant) uniform P { uint iters; } p;
+void main() {
+    uint v = gl_GlobalInvocationID.x;
+    for (uint k = 0; k < p.iters; ++k) v = subgroupAdd(v) ^ k;
+    o.data[gl_GlobalInvocationID.x] = v;
+}

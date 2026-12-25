@@ -1,0 +1,8 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+#version 450
+#extension GL_GOOGLE_include_directive : require
+// FFT block kernel 'cmul' in f32 precision, see vkc/fft.glsl.
+#define VKC_R float
+#define VKC_C vec2
+#define VKC_KERNEL 1
+#include "vkc/fft.glsl"

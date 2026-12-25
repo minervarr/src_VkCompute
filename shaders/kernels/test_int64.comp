@@ -1,0 +1,26 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+#version 450
+#extension GL_GOOGLE_include_directive : require
+// Test kernel of int128 and random: integer only, so it runs on every device with shaderInt64.
+#include "vkc/int128.glsl"
+#include "vkc/random.glsl"
+layout(local_size_x = 64) in;
+layout(std430, binding = 0) readonly buffer A { uint64_t v[]; } a;
+layout(std430, binding = 1) readonly buffer B { uint64_t v[]; } b;
+layout(std430, binding = 2) writeonly buffer OU { uint64_t v[]; } ou;   // 12 integers per element
+layout(push_constant) uniform P { uint count; uint pad; uint64_t key; } p;
+void main() {
+    uint i = gl_GlobalInvocationID.x;
+    if (i >= p.count) return;
+    vkc_u128 m = vkc_mul64(a.v[i], b.v[i]);
+    ou.v[12 * i] = m.lo;  ou.v[12 * i + 1] = m.hi;
+    vkc_u128 u = vkc_u128(a.v[i], b.v[i]), w = vkc_u128(b.v[i], a.v[i]);
+    vkc_u128 ad = vkc_add128(u, w), sb = vkc_sub128(u, w);
+    ou.v[12 * i + 2] = ad.lo; ou.v[12 * i + 3] = ad.hi;
+    ou.v[12 * i + 4] = sb.lo; ou.v[12 * i + 5] = sb.hi;
+    ou.v[12 * i + 6] = vkc_random_u64(p.key, uint64_t(i));
+    vkc_u128 sl = vkc_shl128(u, uint(a.v[i] & 127ul)), sr = vkc_shr128(u, uint(b.v[i] & 127ul));
+    ou.v[12 * i + 7] = sl.lo; ou.v[12 * i + 8] = sl.hi;
+    ou.v[12 * i + 9] = sr.lo; ou.v[12 * i + 10] = sr.hi;
+    ou.v[12 * i + 11] = vkc_random_u64(p.key ^ 0xFFFFFFFFFFFFFFFFul, uint64_t(i));
+}

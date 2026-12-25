@@ -1,0 +1,21 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+#version 450
+// vkc_bench: naive inclusive scan (Hillis-Steele) of independent 256-element blocks in shared memory.
+layout(local_size_x = 256) in;
+shared uint buf[2][256];
+layout(std430, binding = 0) readonly buffer In { uint data[]; } src;
+layout(std430, binding = 1) writeonly buffer Out { uint data[]; } dst;
+void main() {
+    uint t = gl_LocalInvocationID.x, g = gl_GlobalInvocationID.x;
+    buf[0][t] = src.data[g];
+    barrier();
+    uint cur = 0;
+    for (uint off = 1; off < 256u; off <<= 1) {
+        uint v = buf[cur][t];
+        if (t >= off) v += buf[cur][t - off];
+        buf[1 - cur][t] = v;
+        cur = 1 - cur;
+        barrier();
+    }
+    dst.data[g] = buf[cur][t];
+}

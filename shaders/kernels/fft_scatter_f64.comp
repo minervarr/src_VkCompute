@@ -1,0 +1,8 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+#version 450
+#extension GL_GOOGLE_include_directive : require
+// FFT block kernel 'scatter' in f64 precision, see vkc/fft.glsl. Needs shaderFloat64.
+#define VKC_R double
+#define VKC_C dvec2
+#define VKC_KERNEL 3
+#include "vkc/fft.glsl"
