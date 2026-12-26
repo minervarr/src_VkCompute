@@ -1,0 +1,33 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}\usepackage{lmodern}\usepackage[margin=2.2cm]{geometry}\usepackage{enumitem}
+\newcommand{\code}[1]{\texttt{#1}}
+\title{src\_VkCompute --- ESSENCE}\author{VkCompute}\date{2026-12-26}
+\begin{document}\maketitle
+\section*{What this repository is}
+\code{vk\_compute}: a general-purpose GPU compute library on Vulkan (compute only, no graphics), C++20 implementation with C++17-compatible public headers and a complete C ABI. No external library is bundled: Vulkan headers come from the system package and the loader is opened with \code{dlopen}, so there is no link-time dependency on \code{libvulkan}. The whole repository is the essential part; there is no wrapper folder.
+
+\section*{What is inside (essential)}
+\begin{itemize}[nosep]
+\item \code{include/vkc/}: public API (\code{context, device, memory, kernel, graph, stream, blocks, realtime, capabilities, status, version, embedded}, plus the C header \code{vkc.h}).
+\item \code{src/}: implementation and private headers (allocator, twiddle tables, device core, embedded-kernel table).
+\item \code{shaders/kernels/*.comp} and \code{shaders/include/vkc/*.glsl}: the GLSL kernels and the own 64-bit/128-bit math, embedded as SPIR-V at build time.
+\item \code{cmake/}: \code{VkcShaders.cmake} and \code{VkcSpvToInc.cmake} (embedding of shaders, required by the build) and \code{vk\_compute\_optional.cmake} (helper a consumer includes to use the library as an optional dependency with CPU fallback; it is part of embedding it).
+\item \code{CMakeLists.txt}: configures standalone and exports the target \code{vkc::vkc}. \code{LICENSE}: AGPL-3.0.
+\end{itemize}
+
+\section*{What is deliberately outside, and why}
+Tests, benchmarks, examples and the tools \code{vkc\_info}, \code{vkc\_bench}, \code{vkc\_rtprobe}, \code{vkc\_fftprobe}: developer material, in \code{test\_VkCompute}. Manual, design documents, baselines, Lean proofs and the project \code{CLAUDE.md}: in \code{doc\_VkCompute}. No platform repository exists: the library has no per-platform glue (it uses only the Vulkan loader found at run time; no window system, no audio device), so the same code serves Linux, Windows and Android.
+
+\section*{What a platform must provide}
+Only a Vulkan loader (\code{libvulkan.so.1}, \code{vulkan-1.dll}) and \code{glslangValidator} or \code{glslc} at build time to compile the kernels. If the shader compiler is missing the library still builds without embedded kernels (\code{VKC\_HAS\_EMBEDDED\_KERNELS} undefined) and kernels can be loaded from SPIR-V at run time.
+
+\section*{How to embed}
+Add this repository as a submodule named \code{src\_VkCompute} and call \code{add\_subdirectory(src\_VkCompute)}, then \code{target\_link\_libraries(app PRIVATE vkc::vkc)}; or include \code{cmake/vk\_compute\_optional.cmake} and use \code{vkc\_use\_optional}/\code{vkc\_link\_optional} for an optional GPU path. Working examples are in \code{test\_VkCompute/examples}.
+
+\section*{Decisions}
+\begin{itemize}[nosep]
+\item Reference layout already satisfied; nothing moved in the 2026-12-26 audit (all 73 tracked files are essential).
+\item \code{vk\_compute\_optional.cmake} stays: it is consumer-facing embedding help, not a development script.
+\item Its default \code{VKC\_DIR} (\code{../vk\_compute}) is an old name; consumers override it. Left unchanged to avoid touching dependants; to be updated when the dependants are refactored.
+\end{itemize}
+\end{document}
