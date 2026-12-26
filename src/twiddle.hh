@@ -8,7 +8,7 @@
 // rounded angle 2 pi m / n is not exactly pi/2 and cos of it is -2.5e-20, not 0, in the original table.
 //
 // The result equals, bit for bit, the table made by evaluating cosl/sinl at every angle, for every n = 2^3 .. 2^24
-// (checked exhaustively by test-vulkan-compute-engine/tests/twiddle_test.cc). It does NOT hold for double: there the
+// (checked exhaustively by test_VkCompute/tests/twiddle_test.cc). It does NOT hold for double: there the
 // two long double evaluations differ in about 0.1 % of the entries after rounding, so double keeps the direct form.
 #pragma once
 #include <cmath>
