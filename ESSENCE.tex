@@ -19,7 +19,7 @@
 Tests, benchmarks, examples and the tools \code{vkc\_info}, \code{vkc\_bench}, \code{vkc\_rtprobe}, \code{vkc\_fftprobe}: developer material, in \code{test\_VkCompute}. Manual, design documents, baselines, Lean proofs and the project \code{CLAUDE.md}: in \code{doc\_VkCompute}. No platform repository exists: the library has no per-platform glue (it uses only the Vulkan loader found at run time; no window system, no audio device), so the same code serves Linux, Windows and Android.
 
 \section*{What a platform must provide}
-Only a Vulkan loader (\code{libvulkan.so.1}, \code{vulkan-1.dll}) and \code{glslangValidator} or \code{glslc} at build time to compile the kernels. If the shader compiler is missing the library still builds without embedded kernels (\code{VKC\_HAS\_EMBEDDED\_KERNELS} undefined) and kernels can be loaded from SPIR-V at run time.
+Only a Vulkan loader (\code{libvulkan.so.1}, \code{vulkan-1.dll}) and \code{glslc} at build time to compile the kernels. If the shader compiler is missing the library still builds without embedded kernels (\code{VKC\_HAS\_EMBEDDED\_KERNELS} undefined) and kernels can be loaded from SPIR-V at run time.
 
 \section*{How to embed}
 Add this repository as a submodule named \code{src\_VkCompute} and call \code{add\_subdirectory(src\_VkCompute)}, then \code{target\_link\_libraries(app PRIVATE vkc::vkc)}; or include \code{cmake/vk\_compute\_optional.cmake} and use \code{vkc\_use\_optional}/\code{vkc\_link\_optional} for an optional GPU path. Working examples are in \code{test\_VkCompute/examples}.
