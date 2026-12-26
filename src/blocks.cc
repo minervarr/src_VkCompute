@@ -7,6 +7,7 @@
 #include <cstring>
 
 #include "vkc/embedded.hh"
+#include "twiddle.hh"
 
 namespace vkc::blocks {
 namespace {
@@ -276,6 +277,7 @@ Status upload_twiddles(Device& dev, FftPrecision prec, std::size_t n, Buffer& tw
     const long double two_pi = 2.0L * std::acos(-1.0L);
     if (prec == FftPrecision::F32) {
         std::vector<float> t(2 * count);
+        if (detail::twiddles_f32_octant(n, count, t.data())) return dev.upload(tw, t.data(), t.size() * 4);
         for (std::size_t m = 0; m < count; ++m) { const long double a = two_pi * static_cast<long double>(m) / static_cast<long double>(n); t[2 * m] = static_cast<float>(std::cos(a)); t[2 * m + 1] = static_cast<float>(-std::sin(a)); }
         return dev.upload(tw, t.data(), t.size() * 4);
     }
